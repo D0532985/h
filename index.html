@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>香港自由行 4D3N 旅遊隨身 App</title>
+    <!-- 引入日系圓潤字體 Zen Maru Gothic -->
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome 圖標 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* 港式復古融合日系柔和配色 */
+            --bg-color: #F4F6F3;         /* 日系微冷灰綠底色 */
+            --primary-color: #006442;    /* 港鐵經典翡翠綠 / 叮叮車綠 */
+            --accent-red: #DE2910;       /* 的士紅 / 霓虹招牌紅 */
+            --accent-yellow: #FFC72C;    /* 雙喜黃 / 蛋撻金 */
+            --card-bg: #FFFFFF;
+            --text-main: #2C3E35;
+            --text-sub: #7A8B82;
+            --border-radius: 16px;       /* 港式圓角卡片 */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Zen Maru Gothic', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding-bottom: 90px; /* 為底部浮動導覽條留空 */
+            overflow-x: hidden;
+        }
+
+        /* --- Header 區域 --- */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #004d33);
+            color: white;
+            padding: 24px 20px 20px 20px;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-date {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        /* --- 頂部 Tabs 切換 --- */
+        .tabs-container {
+            display: flex;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            margin-top: 16px;
+            padding: 4px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.8);
+            padding: 8px 0;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--card-bg);
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        /* --- 主內容區 --- */
+        .main-content {
+            padding: 16px;
+        }
+
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* --- 日期切換器 (Day Selector) --- */
+        .day-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .day-btn {
+            flex: 1;
+            min-width: 75px;
+            background: var(--card-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 10px 4px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            cursor: pointer;
+        }
+
+        .day-btn.active {
+            border-color: var(--primary-color);
+            background: #E8F5E9;
+        }
+
+        .day-btn .day-num {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .day-btn .day-label {
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+
+        /* --- 行程卡片與時間線 --- */
+        .itinerary-day-content {
+            display: none;
+        }
+
+        .itinerary-day-content.active {
+            display: block;
+        }
+
+        /* 景點卡片結構 */
+        .spot-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            border-left: 5px solid var(--primary-color);
+            position: relative;
+        }
+
+        /* 交通專用卡片外觀 */
+        .spot-card.type-transport {
+            border-left-color: #4A90E2;
+            background: #F0F7FF;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .time-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .spot-card.type-transport .time-badge {
+            background: #4A90E2;
+        }
+
+        .category-tag {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .cat-food { background: #FFEbee; color: var(--accent-red); }
+        .cat-activity { background: #E8F5E9; color: var(--primary-color); }
+        .cat-shopping { background: #FFF8E1; color: #D4AF37; }
+        .cat-view { background: #E0F7FA; color: #00838F; }
+        .cat-hotel { background: #EDE7F6; color: #673AB7; }
+        .cat-transport { background: #E1F5FE; color: #0288D1; }
+
+        .spot-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .spot-desc {
+            font-size: 0.85rem;
+            color: #55665C;
+            line-height: 1.5;
+            margin-bottom: 10px;
+            white-space: pre-line; /* 保留換行 */
+        }
+
+        /* 彩色標籤群 */
+        .label-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .feature-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            border: 1px solid currentColor;
+        }
+        .lbl-eat { color: var(--accent-red); background: #FFF5F5; }
+        .lbl-buy { color: #E67E22; background: #FAF0E6; }
+        .lbl-photo { color: #9B59B6; background: #F5EEF8; }
+
+        /* 交通提示區塊 */
+        .transport-info {
+            background: #F8F9F8;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.8rem;
+            color: #4A5A50;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            border: 1px dashed #CBD5E1;
+        }
+        .transport-info i {
+            color: #4A90E2;
+            margin-top: 2px;
+        }
+
+        /* 拍照小技巧 */
+        .tip-box {
+            background: #FFFDE7;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.8rem;
+            color: #6D4C41;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 6px;
+        }
+        .tip-box i { color: var(--accent-yellow); }
+
+        /* 按鈕組 */
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            border: none;
+        }
+
+        .btn-nav {
+            background: #E2E8F0;
+            color: #334155;
+        }
+
+        .btn-upload {
+            background: var(--primary-color);
+            color: white;
+            position: relative;
+        }
+
+        .btn-upload input[type="file"] {
+            position: absolute;
+            left: 0; top: 0; opacity: 0;
+            width: 100%; height: 100%;
+            cursor: pointer;
+        }
+
+        /* 旅記照片預覽 */
+        .photo-preview-container {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .preview-img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* 建議穿著與天氣提示 */
+        .weather-dress-tip {
+            background: linear-gradient(135deg, #FFF9E6, #FFF3CD);
+            border-radius: var(--border-radius);
+            padding: 16px;
+            margin-top: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+            border: 1px solid #FFE0B2;
+        }
+
+        .tip-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #D35400;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tip-text {
+            font-size: 0.85rem;
+            color: #7E5109;
+            line-height: 1.5;
+        }
+
+        /* --- 指南頁與天氣頁樣式 --- */
+        .guide-item {
+            background: white;
+            padding: 16px;
+            border-radius: var(--border-radius);
+            margin-bottom: 12px;
+        }
+        .guide-item h3 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+        .guide-item p {
+            font-size: 0.85rem;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .weather-summary {
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .weather-temp {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 10px 0;
+        }
+
+        /* --- 底部浮動導覽條 --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            height: 64px;
+            border-radius: 30px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-sub);
+            text-decoration: none;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.3s;
+            width: 60px;
+        }
+
+        .nav-item i {
+            font-size: 1.3rem;
+            margin-bottom: 3px;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header 旅遊資訊 -->
+    <header>
+        <div class="header-title">
+            <i class="fa-solid fa-tram"></i> 香港自由行．吃玩大滿足
+        </div>
+        <div class="header-date">4天3夜 | 住宿：救世軍卜維廉旅館</div>
+        
+        <!-- 頂部快速切換 Tabs -->
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('itinerary')">詳細行程</button>
+            <button class="tab-btn" onclick="switchTab('guide')">隨身指南</button>
+            <button class="tab-btn" onclick="switchTab('weather')">即時天氣</button>
+        </div>
+    </header>
+
+    <!-- 主內容呈現區 -->
+    <main class="main-content">
+
+        <!-- ================= PAGE 1: 行程頁 ================= -->
+        <div id="itinerary-page" class="page-section active">
+            
+            <!-- 每日選擇切換器 -->
+            <div class="day-selector">
+                <div class="day-btn active" onclick="switchDay(1)" id="daybtn-1">
+                    <div class="day-num">D1</div>
+                    <div class="day-label">抵港/太平山</div>
+                </div>
+                <div class="day-btn" onclick="switchDay(2)" id="daybtn-2">
+                    <div class="day-num">D2</div>
+                    <div class="day-label">懷舊港島</div>
+                </div>
+                <div class="day-btn" onclick="switchDay(3)" id="daybtn-3">
+                    <div class="day-num">D3</div>
+                    <div class="day-label">迪士尼</div>
+                </div>
+                <div class="day-btn" onclick="switchDay(4)" id="daybtn-4">
+                    <div class="day-num">D4</div>
+                    <div class="day-label">伴手禮/返程</div>
+                </div>
+            </div>
+
+            <!-- --- DAY 1 CONTENT --- -->
+            <div id="day-content-1" class="itinerary-day-content active">
+                <!-- 卡片 1 -->
+                <div class="spot-card">
+                    <div class="card-header">
+                        <span class="time-badge">12:10 - 13:10</span>
+                        <span class="category-tag cat-transport">交通</span>
+                    </div>
+                    <div class="spot-name">香港國際機場入境</div>
+                    <div class="spot-desc">辦理入境、提取行李，於機場中心準備好八達通卡或乘車碼。</div>
+                </div>
+                <!-- 卡片 2 -->
+                <div class="spot-card type-transport">
+                    <div class="card-header">
+                        <span class="time-badge">13:15 - 14:15</span>
+                        <span class="category-tag cat-transport">交通轉乘</span>
+                    </div>
+                    <div class="spot-name">機場 ➔ 救世軍卜維廉旅館</div>
+                    <div class="spot-desc">搭乘機場巴士 A21線（往紅磡站方向），坐約 10 站。</div>
+                    <div class="transport-info">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>在「文明里, 彌敦道」站下車。下車後往回走至永星里左轉，步行 3 分鐘即達旅館。</span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="https://www.google.com/maps/search/?api=1&query=救世軍卜維廉旅館" target="_blank" class="btn-action btn-nav"><i class="fa-solid fa-location-arrow"></i> 導航</a>
+                    </div>
+                </div>
+                <!-- 卡片 3 -->
+                <div class="spot-card">
+                    <div class="card-header">
+                        <span class="time-badge">14:30 - 15:30</span>
+                        <span class="category-tag cat-food">食物</span>
+                    </div>
+                    <div class="spot-name">新興棧食家 / 附近茶餐廳</div>
+                    <div class="spot-desc">享用遲來的午餐。新興棧的魚片粥極為鮮美滑嫩。</div>
+                    <div class="label-group">
+                        <span class="feature-label lbl-eat">#必吃生滾魚粥</span>
+                        <span class="feature-label lbl-eat">#凍鴛鴦</span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="https://www.google.com/maps/search/?api=1&query=新興棧食家" target="_blank" class="btn-action btn-nav"><i class="fa-solid fa-location-arrow"></i> 導航</a>
+                        <button class="btn-action btn-upload"><i class="fa-solid fa-camera"></i> 傳照片<input type="file" accept="image/*" onchange="previewPhoto(this)"></button>
+                    </div>
+                    <div class="photo-preview-container"></div>
+                </div>
+                <!-- 卡片 4 -->
+                <div class="spot-card">
+                    <div class="card-header">
+                        <span class="time-badge">15:30 - 19:30</span>
+                        <span class="category-tag cat-view">景點</span>
+                    </div>
+                    <div class="spot-name">太平山頂（凌霄閣/獅子亭）</div>
+                    <div class="spot-desc">搭乘地鐵至中環站J2出口，步行至花園道總站換乘山頂纜車。預計晚上 7 點日落，建議提早於 5 點前到山上卡位。</div>
+                    <div class="transport-info">
+                        <i class="fa-solid fa-train-subway"></i>
+                        <span>油麻地站 ➔ 荃灣線（往中環） ➔ 中環站下車。</span>
+                    </div>
+                    <div class="tip-box">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span>【拍照技巧】凌霄閣 428 視野最廣，但免費的「獅子亭」能拍到更具層次感的城市高樓對比照！</span>
+                    </div>
+                    <div class="label-group">
+                        <span class="feature-label lbl-photo">#百萬夜景</span>
+                        <span class="feature-label lbl-photo">#日落魔幻時刻</span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="https://www.google.com/maps/search/?api=1&query=山頂纜車花園道總站" target="_blank" class="btn-action btn-nav"><i class="fa-solid fa-location-arrow"></i> 導航</a>
+                        <button class="btn-action btn-upload"><i class="fa-solid fa-camera"></i> 傳照片<input type="file" accept="image/*" onchange="previewPhoto(this)"></button>
+                    </div>
+                    <div class="photo-preview-container"></div>
+                </div>
+                <!-- 卡片 5 -->
+                <div class="spot-card">
+                    <div class="card-header">
+                        <span class="time-badge">20:30 - 22:30</span>
+                        <span class="category-tag cat-food">食物</span>
+                    </div>
+                    <div class="spot-name">佐敦麥文記 & 廟街夜市</div>
+                    <div class="spot-desc">下山後搭地鐵至佐敦站。先吃麥文記全蝦雲吞，再沿著廟街一路吃回油麻地（興記煲仔飯、炸大腸）。</div>
+                    <div class="label-group">
+                        <span class="feature-label lbl-eat">#全蝦雲吞麵</span>
+                        <span class="feature-label lbl-eat">#炭爐煲仔飯</span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="https://www.google.com/maps/search/?api=1&query=麥文記麵家" target="_blank" class="btn-action btn-nav"><i class="fa-solid fa-location-arrow"></i> 導航</a>
+                    </div>
+                </div>
+
+                <!-- 天氣與穿著提示 -->
+                <div class="weather-dress-tip">
+                    <div class="tip-title"><i class="fa-solid fa-cloud-sun"></i> D1 建議穿著與天氣提示</div>
+                    <div class="tip-text">太平山頂傍晚風大、氣溫比地面低 3-5 度。建議穿著舒適好走的布鞋，並隨身攜帶一件防風薄外套，以免在山上等候日落時受涼。</div>
+                </div>
+            </div>
+
+            <!-- --- DAY 2 CONTENT --- -->
+            <div id="day-content-2" class="itinerary-day-content">
+                <!-- 卡片 1 -->
+                <div class="spot-card">
+                    <div class="card-header">
+                        <span class="time-badge">09:00 - 10:00</span>
+                        <span class="category-tag cat-food">食物</span>
+                    </div>
+                    <div class="spot-name">一點心（太子站）</div>
+                    <div class="spot-desc">高CP值的米其林一星平價港點，鮮蝦腐皮卷、叉燒包必點。</div>
+                    <div class="transport-info">
+                        <i class="fa-solid fa-train-subway"></i>
+                        <span>油麻地站 ➔ 荃灣線/觀塘線 ➔ 太子站 A 出口。</span>
+                    </div>
+                    <div class="label-group">
+                        <span class="feature-label lbl-eat">#米其林一星點心</span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="https://www.google.com/maps/search/?api=1&query=一點心" target="_blank" class="btn-action btn-nav"><i class="fa-solid fa-location-arrow"></i> 導航</a>
+                    </div>
+                </div>
+                <!-- 卡片 2 -->
+                <div class="spot-card">
+                    <div class="card-header">
+                        <span class="time-badge">10:15 - 14:30</span>
+                        <span class="category-tag cat-activity">活動</span>
+                    </div>
+                    <div class="spot-name">中上環懷舊散策 + 大排檔午餐</div>
+                    <div class="spot-desc">搭地鐵到中環站。體驗半山扶手電梯，參觀「大館」古蹟。中午在「勝香園」露天大排檔享用番茄牛肉通粉與檸蜜脆脆。</div>
+                    <div class="tip-box">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span>【拍照技巧】大館內部的監獄紅磚牆與現代幾何樓梯交錯，最適合拍文青感街拍照！</span>
+                    </div>
+                    <div class="label-group">
+                        <span class="feature-label lbl-eat">#勝香園大排檔</span>
+                        <span class="feature-label lbl-photo">#大館古蹟</span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="https://www.google.com/maps/search/?api=1&query=大館" target="_blank" class="btn-action btn-nav"><i class="fa-solid fa-location-arrow"></i> 導航</a>
+                    </div>
+                </div>
+                <!-- 卡片 3 -->
+                <div class="spot-card type-transport">
+                    <div class="card-header">
+                        <span class="time-badge">14:30 - 16:00</span>
+                        <span class="category-tag cat-transport">交通體驗</span>
+                    </div>
+                    <div class="spot-name">復古叮叮車 ➔ 銅鑼灣</div>
+                    <div class="spot-desc">在路中央的電車站上車，搭乘「東行線」前往銅鑼灣。後門上車，前門下車刷八達通。</div>
+                    <div class="tip-box">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span>【拍照技巧】一定要坐到二樓的第一排！可以用縮時攝影拍下香港街道招牌在眼前掠過的魔幻感。</span>
+                    </div>
+                </div>
+                <!-- 卡片 4 -->
+                <div class="spot-card">
+                    <div class="card-header">
+                        <span class="time-badge">16:00 - 20:30</span>
+                        <span class="category-tag cat-view">景點</span>
+                    </div>
+                    <div class="spot-name">天星小輪 ➔ 尖沙咀海港城 ➔ 維港夜景</div>
+                    <div class="spot-desc">從灣仔碼頭搭乘天星小輪橫渡維港至尖沙咀。逛海港城商場，晚上 20:00 在鐘樓旁觀賞「幻彩詠香江」燈光秀。</div>
+                    <div class="label-group">
+                        <span class="feature-label lbl-photo">#天星小輪海景</span>
+                        <span class="feature-label lbl-photo">#幻彩詠香江</span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="https://www.google.com/maps/search/?api=1&query=尖沙咀鐘樓" target="_blank" class="btn-action btn-nav"><i class="fa-solid fa-location-arrow"></i> 導航</a>
+                        <button class="btn-action btn-upload"><i class="fa-solid fa-camera"></i> 傳照片<input type="file" accept="image/*" onchange="previewPhoto(this)"></button>
+                    </div>
+                    <div class="photo-preview-container"></div>
+                </div>
+
+                <!-- 天氣與穿著提示 -->
+                <div class="weather-dress-tip">
+                    <div class="tip-title"><i class="fa-solid fa-cloud-sun"></i> D2 建議穿著與天氣提示</div>
+                    <div class="tip-text">今天包含大量的中上環坡道步行與大排檔戶外用餐，且會搭乘無冷氣的叮叮車。建議穿著透氣排汗的衣物、戴帽子，並備好防曬用品。</div>
+                </div>
+            </div>
+
+            <!-- --- DAY 3 CONTENT --- -->
+            <div id="day-content-3" class="itinerary-day-content">
+                <!-- 卡片 1 -->
+                <div class="spot-card type-transport">
+                    <div class="card-header">
+                        <span class="time-badge">08:30 - 09:30</span>
+                        <span class="category-tag cat-transport">交通轉乘</span>
+                    </div>
+                    <div class="spot-name">地鐵：油麻地 ➔ 迪士尼樂園</div>
+                    <div class="spot-desc">流暢三步轉乘規劃：
+                    1. 油麻地站搭【荃灣線（往荃灣）】坐 7 站至 荔景站。
+                    2. 同月台對面換乘【東涌線（往東涌）】坐 2 站至 欣澳站。
+                    3. 換乘【迪士尼線專車】1 站直達。</div>
+                </div>
+                <!-- 卡片 2 -->
+                <div class="spot-card">
+                    <div class="card-header">
+                        <span class="time-badge">09:30 - 21:30</span>
+                        <span class="category-tag cat-activity">活動</span>
+                    </div>
+                    <div class="spot-name">香港迪士尼樂園（全日狂歡）</div>
+                    <div class="spot-desc">一早入園！直奔全球首創的《魔雪奇緣世界（Frozen）》體驗艾倫戴爾王國。晚上千萬別錯過城堡煙火秀（預計 20:30/21:00 開始）。</div>
+                    <div class="label-group">
+                        <span class="feature-label lbl-photo">#魔雪奇緣世界</span>
+                        <span class="feature-label lbl-photo">#城堡煙火秀</span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="https://www.google.com/maps/search/?api=1&query=香港迪士尼樂園" target="_blank" class="btn-action btn-nav"><i class="fa-solid fa-location-arrow"></i> 導航</a>
+                        <button class="btn-action btn-upload"><i class="fa-solid fa-camera"></i> 傳照片<input type="file" accept="image/*" onchange="previewPhoto(this)"></button>
+                    </div>
+                    <div class="photo-preview-container"></div>
+                </div>
+                <!-- 卡片 3 -->
+                <div class="spot-card">
+                    <div class="card-header">
+                        <span class="time-badge">22:30 - 23:45</span>
+                        <span class="category-tag cat-food">食物</span>
+                    </div>
+                    <div class="spot-name">旺角深夜邪惡宵夜：肥姐小食店</div>
+                    <div class="spot-desc">出園後原路搭地鐵回旺角站下車。排隊朝聖全港最火紅的冰涼滷味，脆生腸與墨魚必點，一定要加芥末與甜醬！</div>
+                    <div class="label-group">
+                        <span class="feature-label lbl-eat">#肥姐生腸墨魚</span>
+                        <span class="feature-label lbl-eat">#芥末甜醬黃金比例</span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="https://www.google.com/maps/search/?api=1&query=肥姐小食店" target="_blank" class="btn-action btn-nav"><i class="fa-solid fa-location-arrow"></i> 導航</a>
+                    </div>
+                </div>
+
+                <!-- 天氣與穿著提示 -->
+                <div class="weather-dress-tip">
+                    <div class="tip-title"><i class="fa-solid fa-cloud-sun"></i> D3 建議穿著與天氣提示</div>
+                    <div class="tip-text">迪士尼園區內極其考驗腳力，請務必穿著最強健步鞋。戶外無遮蔽物較多，注意防曬，且建議攜帶行動電源，以便長時間拍照與使用迪士尼 App 查排隊時間。</div>
+                </div>
+            </div>
+
+            <!-- --- DAY 4 CONTENT --- -->
+            <div id="day-content-4" class="itinerary-day-content">
+                <!-- 卡片 1 -->
+                <div class="spot-card">
+                    <div class="card-header">
+                        <span class="time-badge">09:00 - 10:30</span>
+                        <span class="category-tag cat-food">食物</span>
+                    </div>
+                    <div class="spot-name">金華冰廳</div>
+                    <div class="spot-desc">號稱全港第一的「得獎冰火菠蘿油」，酥脆滾燙的菠蘿麵包夾上冰厚切牛油，冰火交融絕配！</div>
+                    <div class="label-group">
+                        <span class="feature-label lbl-eat">#全港第一菠蘿油</span>
+                        <span class="feature-label lbl-eat">#港式濃奶茶</span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="https://www.google.com/maps/search/?api=1&query=金華冰廳" target="_blank" class="btn-action btn-nav"><i class="fa-solid fa-location-arrow"></i> 導航</a>
+                    </div>
+                </div>
+                <!-- 卡片 2 -->
+                <div class="spot-card">
+                    <div class="card-header">
+                        <span class="time-badge">10:30 - 13:00</span>
+                        <span class="category-tag cat-shopping">購物</span>
+                    </div>
+                    <div class="spot-name">伴手禮大採購（珍妮曲奇/帝苑蝴蝶酥）</div>
+                    <div class="spot-desc">前往尖沙咀美麗都大廈購買經典小熊餅乾，或採購大排檔奶茶包。隨後回救世軍旅館辦理 Check-out 並提取行李。</div>
+                    <div class="label-group">
+                        <span class="feature-label lbl-buy">#珍妮曲奇小熊餅乾</span>
+                        <span class="feature-label lbl-buy">#帝苑蝴蝶酥</span>
+                    </div>
+                </div>
+                <!-- 卡片 3 -->
+                <div class="spot-card type-transport">
+                    <div class="card-header">
+                        <span class="time-badge">13:15 - 14:00</span>
+                        <span class="category-tag cat-transport">交通轉乘</span>
+                    </div>
+                    <div class="spot-name">移動：油麻地 ➔ 東湧（東薈城）</div>
+                    <div class="spot-desc">拿行李後，從油麻地站搭【荃灣線】至 荔景站，同月台轉乘【東涌線】一路坐到終點 東涌站。</div>
+                </div>
+                <!-- 卡片 4 -->
+                <div class="spot-card">
+                    <div class="card-header">
+                        <span class="time-badge">14:00 - 16:15</span>
+                        <span class="category-tag cat-shopping">購物</span>
+                    </div>
+                    <div class="spot-name">東薈城名店倉（Citygate Outlets）</div>
+                    <div class="spot-desc">離機場僅 10 分鐘車程的名牌 Outlet。商場內有大型置物櫃可寄放行李。可以在這裡進行最後採購、喝杯「喜茶」或補吃港式蛋撻。</div>
+                    <div class="card-actions">
+                        <a href="https://www.google.com/maps/search/?api=1&query=東薈城名店倉" target="_blank" class="btn-action btn-nav"><i class="fa-solid fa-location-arrow"></i> 導航</a>
+                    </div>
+                </div>
+                <!-- 卡片 5 -->
+                <div class="spot-card type-transport">
+                    <div class="card-header">
+                        <span class="time-badge">16:15 - 16:45</span>
+                        <span class="category-tag cat-transport">交通</span>
+                    </div>
+                    <div class="spot-name">東涌 ➔ 香港國際機場</div>
+                    <div class="spot-desc">於東涌站巴士總站搭乘【S1號循環巴士】，約 12 分鐘直達機場航廈。辦理登機與託運，準備 18:15 的飛機返程。</div>
+                </div>
+
+                <!-- 天氣與穿著提示 -->
+                <div class="weather-dress-tip">
+                    <div class="tip-title"><i class="fa-solid fa-cloud-sun"></i> D4 建議穿著與天氣提示</div>
+                    <div class="tip-text">今天需要提行李進行中轉，且機場與商場的冷氣普遍極強。建議穿著方便穿脫的穿搭（如短袖配長袖襯衫罩衫），以應對室內外的強烈溫差。</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= PAGE 2: 指南頁 ================= -->
+        <div id="guide-page" class="page-section">
+            <div class="guide-item">
+                <h3><i class="fa-solid fa-address-card"></i> 入境與必備</h3>
+                <p>請確保已填寫香港電子入境登記（台灣居民預辦入境登記），八達通卡可提前綁定手機 Apple Wallet 隨充隨用。</p>
+            </div>
+            <div class="guide-item">
+                <h3><i class="fa-solid fa-bolt"></i> 香港電壓與插頭</h3>
+                <p>香港電壓為 220V，插頭為英規三腳大方頭（G型）。救世軍卜維廉旅館一般有提供或可借用，但建議自行攜帶一至兩個萬國轉接頭。</p>
+            </div>
+            <div class="guide-item">
+                <h3><i class="fa-solid fa-comment-dollar"></i> 餐廳潛規則</h3>
+                <p>許多傳統茶餐廳（如金華冰廳）尖峰時段皆需「併桌（與陌生人同坐）」，且桌上提供的茶水通常是用來洗筷子與茶杯的，服務講求效率，入座前建議先想好餐點快速點餐。</p>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 3: 天氣頁 ================= -->
+        <div id="weather-page" class="page-section">
+            <div class="weather-summary">
+                <i class="fa-solid fa-cloud-sun-rain" style="font-size: 3rem; color: #FFA000;"></i>
+                <div class="weather-temp">27°C</div>
+                <p>香港今日天氣：多雲偶陣雨</p>
+                <p style="font-size: 0.8rem; color: var(--text-sub); margin-top: 5px;">降雨機率 30% | 濕度 78%</p>
+            </div>
+            <div class="guide-item">
+                <h3>香港氣候小建議</h3>
+                <p>香港屬於亞熱帶氣候，夏季（5月-9月）較為炎熱且常有陣雨，出門務必隨身攜帶晴雨兩用傘。各大商場、地鐵車廂冷氣非常強勁，常年備一件薄外套是香港在地人的基本常識。</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 底部浮動導覽條 (Floating Bottom Navigation) -->
+    <nav class="bottom-nav">
+        <div class="nav-item active" id="nav-itinerary" onclick="switchTab('itinerary')">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>詳細行程</span>
+        </div>
+        <div class="nav-item" id="nav-guide" onclick="switchTab('guide')">
+            <i class="fa-solid fa-compass"></i>
+            <span>隨身指南</span>
+        </div>
+        <div class="nav-item" id="nav-weather" onclick="switchTab('weather')">
+            <i class="fa-solid fa-cloud-sun"></i>
+            <span>即時天氣</span>
+        </div>
+    </nav>
+
+    <!-- 互動控制 JavaScript -->
+    <script>
+        // 主選單 Tabs 切換
+        function switchTab(tabName) {
+            // 隱藏所有頁面
+            document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+            // 取消所有導覽鈕與頂部按鈕的 active 狀態
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+            // 顯示對應頁面與點亮導覽
+            if(tabName === 'itinerary') {
+                document.getElementById('itinerary-page').classPrev = 'page-section active'; // 兼容
+                document.getElementById('itinerary-page').classList.add('active');
+                document.getElementById('nav-itinerary').classList.add('active');
+                document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+            } else if(tabName === 'guide') {
+                document.getElementById('guide-page').classList.add('active');
+                document.getElementById('nav-guide').classList.add('active');
+                document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+            } else if(tabName === 'weather') {
+                document.getElementById('weather-page').classList.add('active');
+                document.getElementById('nav-weather').classList.add('active');
+                document.querySelector('.tab-btn:nth-child(3)').classList.add('active');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 行程頁：每日卡片切換
+        function switchDay(dayNum) {
+            // 隱藏所有日的內容
+            document.querySelectorAll('.itinerary-day-content').forEach(c => c.classList.remove('active'));
+            // 取消所有日按鈕的 active
+            document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+
+            // 顯示當日
+            document.getElementById(`day-content-${dayNum}`).classList.add('active');
+            document.getElementById(`daybtn-${dayNum}`).classList.add('active');
+        }
+
+        // 旅記功能：照片上傳與即時預覽
+        function previewPhoto(input) {
+            const container = input.closest('.spot-card').querySelector('.photo-preview-container');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'preview-img';
+                    container.appendChild(img);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+</body>
+</html>
